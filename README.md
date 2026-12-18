@@ -1,31 +1,95 @@
 # CURIOVERSE
-Scroll into curiosity. Dive into knowledge. Challenge your perspective.
 
-MERN app whose core is a deterministic, explainable recommendation engine (`server/src/engine.js`):
-`R = .30L + .25S + .15D + .10P + .10X + .10Q + trend(capped at .05) - N`, then MMR re-ranking (lambda .7).
-Long-term profile moves slowly; short-term profile decays exponentially per event. Skip is item-level only, Challenge never penalises a topic, show-less/dislike penalise a topic.
+**Scroll into curiosity. Dive into knowledge. Challenge your perspective.**
+
+Curioverse is a MERN app that turns endless scrolling into learning. Its core is a deterministic, explainable recommendation engine: every item in your feed comes with a "why", so you can see exactly why it was picked.
+
+## Features
+
+- Explainable feed with a score breakdown and a "why" for every item
+- Challenge, Echo and Deeper follow-ups (Challenge shows an alternative view)
+- Neural Trace and list view of your interest profile
+- Judge Lab with 8 test scenarios for the engine
+- Optional accounts (guests work without signing up)
+- Themes and accessibility settings
+- Playwright smoke tests
+
+## Tech Stack
+
+React + Vite (client) · Node.js + Express (server) · MongoDB (Atlas) · Playwright (tests)
+
+## How the recommendation engine works
+
+Implemented in `server/src/engine.js`:
+
+```
+R = .30L + .25S + .15D + .10P + .10X + .10Q + trend (capped at .05) - N
+```
+
+The scored items are then re-ranked with MMR (lambda 0.7) for diversity.
+
+- The long-term profile moves slowly. The short-term profile decays exponentially per event.
+- **Skip** affects that item only.
+- **Challenge** never penalises a topic.
+- **Show less / dislike** penalise a topic.
 
 ## Run locally
+
+**Server**
 ```
-cd server && npm i && cp .env.example .env   # no MONGODB_URI = in-memory fallback (dev only)
-npm test && npm start                         # :8080
-cd ../client && npm i && npm run dev          # :5173 (proxies /api)
+cd server
+npm i
+copy .env.example .env      # macOS/Linux: cp .env.example .env
+npm test
+npm start                   # http://localhost:8080
 ```
+Without `MONGODB_URI`, the server uses an in-memory fallback (dev only, data is lost on restart).
+
+**Client**
+```
+cd client
+npm i
+npm run dev                 # http://localhost:5173 (proxies /api)
+```
+
+## Environment variables
+
+See `server/.env.example`: `PORT`, `MONGODB_URI`, `MONGODB_DB`, `CORS_ORIGIN`, `JWT_SECRET`.
+Never commit the real `.env` file.
+
 ## Deploy (AWS)
-- Mongo: create MongoDB Atlas cluster, allow your server IP, put the URI in `MONGODB_URI`.
-- API: AWS App Runner or Elastic Beanstalk (Node 20), start `npm start`, health check `/api/health`, env vars from `.env.example`.
-- Frontend: `VITE_API_URL=https://<api-domain> npm run build`, upload `client/dist` to S3 + CloudFront (error page -> `/index.html` for routing). Set API `CORS_ORIGIN` to the CloudFront URL.
-- Verify with `BASE_URL=https://<frontend> npx playwright test`.
+
+- **Database:** create a MongoDB Atlas cluster, allow your server IP, put the URI in `MONGODB_URI`.
+- **API:** AWS App Runner or Elastic Beanstalk (Node 20), start command `npm start`, health check `/api/health`, env vars from `.env.example`.
+- **Frontend:** `VITE_API_URL=https://<api-domain> npm run build`, upload `client/dist` to S3 + CloudFront (error page -> `/index.html` for routing). Set the API `CORS_ORIGIN` to the CloudFront URL.
+- **Verify:** `BASE_URL=https://<frontend> npx playwright test`
 
 ## API examples
-`GET /api/feed/u-demo1?limit=3` -> `{"ok":true,"items":[{"id":"ps1","score":0.61,"breakdown":{"L":0,...},"why":"Selected for quality, and to introduce a broad range of topics."}]}`
-`POST /api/events {"userId":"u-demo1","contentId":"ai2","action":"challenge","eventId":"e1"}` -> profile + `followUp` (alternative view).
-`POST /api/trends {"scores":{"Economics":1}}` · `POST /api/judge/shift` · `GET /api/health`
 
-## Status
-Done: engine, API, Mongo persistence, feed, challenge/echo/deeper follow-ups, Neural Trace + list view, Judge Lab (8 scenarios), themes, accessibility settings, Playwright smoke tests.
-Not built yet: Blindspot, dedicated Perspective Shift page, Rabbit Hole, Synapse/Curioverse Duel, live AWS deployment.
+```
+GET  /api/feed/u-demo1?limit=3
+POST /api/events   {"userId":"u-demo1","contentId":"ai2","action":"challenge","eventId":"e1"}
+POST /api/trends   {"scores":{"Economics":1}}
+POST /api/judge/shift
+GET  /api/health
+```
 
 ## Accounts
-Optional. Guests (random ID in the browser) work as before. `POST /api/auth/register|login` return a 7-day HS256 token (scrypt-hashed passwords, built-in `crypto`, no extra packages). Once a profile is claimed by an account, its API calls need `Authorization: Bearer <token>`. Registering keeps the current guest progress. Set `JWT_SECRET` in production. Login is rate-limited (8 failures / 15 min per IP+username, in-memory).
-Limits: no password reset or email verification yet; guest profiles are not protected.
+
+Optional. Guests (random ID stored in the browser) work without signing up.
+`POST /api/auth/register` and `POST /api/auth/login` return a 7-day HS256 token (scrypt-hashed passwords, built-in `crypto`, no extra packages). Once a profile is claimed by an account, its API calls need `Authorization: Bearer <token>`. Registering keeps the current guest progress. Set `JWT_SECRET` in production. Login is rate-limited (8 failures per 15 min per IP + username, in-memory).
+
+## Roadmap
+
+- Blindspot
+- Dedicated Perspective Shift page
+- Rabbit Hole
+- Synapse / Curioverse Duel
+- Live AWS deployment
+
+## Team
+
+Built for a hackathon by:
+- Alveena Zafar
+- Rajeeha Kashif
+- Ayela Hamid
