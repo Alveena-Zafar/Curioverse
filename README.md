@@ -13,6 +13,10 @@ Curioverse is a MERN app that turns endless scrolling into learning. Its core is
 - Themes and accessibility settings
 - Playwright smoke tests
 
+## Live Demo
+- **Frontend:** https://curioverse-ayela.vercel.app
+- **Backend API:** https://curioverse-2qj0.onrender.com
+
 ## Tech Stack
 React + Vite (client) · Node.js + Express (server) · MongoDB (Atlas) · Playwright (tests)
 
