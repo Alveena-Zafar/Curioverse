@@ -90,3 +90,6 @@ Built for a hackathon by:
 - Alveena Zafar
 - Ayela Hamid
 - Rajeeha Kashif
+
+## Team Collaboration
+Built Curioverse collaboratively as a team of three, working together on development, brainstorming, testing, and implementation. We combined our skills and ideas to create an interactive, explainable learning and recommendation platform.
